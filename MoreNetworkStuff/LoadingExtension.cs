@@ -41,7 +41,7 @@ namespace MoreNetworkStuff
             // 应用 Harmony 补丁（确保只应用一次）
             if (!_isPatched)
             {
-                _harmony = new Harmony("com.yourname.morenetworkstuff"); // 建议替换为你的唯一ID
+                _harmony = new Harmony("com.ns-michael-007.morenetworkstuff");
                 _harmony.PatchAll();
                 _isPatched = true;
             }
@@ -68,6 +68,9 @@ namespace MoreNetworkStuff
                 default:
                     throw new ArgumentOutOfRangeException();
             }
+
+            // 资产编辑器高级建筑编辑（原 Advanced Buildings Editor）
+            AdvancedBuildingsEditor.AssetEditorIntegration.OnCreated(CurrentMode);
         }
 
         // 改为 public static，供 Harmony 补丁调用
@@ -177,6 +180,9 @@ namespace MoreNetworkStuff
                     RefreshPanelInGame();
                     break;
             }
+
+            // 资产编辑器高级建筑编辑（原 Advanced Buildings Editor）
+            AdvancedBuildingsEditor.AssetEditorIntegration.OnLevelLoaded(mode);
         }
 
         private static UIButton MakeButton(UIComponent component, string t)
@@ -204,6 +210,7 @@ namespace MoreNetworkStuff
         {
             base.OnLevelUnloading();
             Redirector<DefaultToolGameDetour>.Revert();
+            AdvancedBuildingsEditor.AssetEditorIntegration.OnLevelUnloading();
             var initializer = GameObject.Find("MoreNetworkStuffInitializer");
             if (initializer != null)
             {
@@ -219,6 +226,9 @@ namespace MoreNetworkStuff
             Redirector<PublicTransportPanelGameDetour>.Revert();
             Redirector<RoadsPanelAssetAndMapEditorDetour>.Revert();
             Redirector<RoadsGroupPanelAssetEditorDetour>.Revert();
+
+            // 资产编辑器高级建筑编辑（原 Advanced Buildings Editor）
+            AdvancedBuildingsEditor.AssetEditorIntegration.OnReleased();
 
             // 【删除了 PrefabHook 的 Revert 调用】
 

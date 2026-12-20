@@ -12,6 +12,7 @@
     <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
+    <LangVersion>default</LangVersion>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -51,6 +52,7 @@
       <Private>False</Private>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Xml" />
     <Reference Include="UnityEngine">
       <HintPath>D:\SteamLibrary\steamapps\common\Cities_Skylines\Cities_Data\Managed\UnityEngine.dll</HintPath>
       <Private>False</Private>
@@ -75,6 +77,32 @@
     <Compile Include="Redirection\TargetTypeAttribute.cs" />
     <Compile Include="Redirection\Tuple.cs" />
     <Compile Include="Util.cs" />
+    <Compile Include="AdvancedBuildingsEditor\AssetEditorIntegration.cs" />
+    <Compile Include="AdvancedBuildingsEditor\Loading.cs" />
+    <Compile Include="AdvancedBuildingsEditor\Options.cs" />
+    <Compile Include="AdvancedBuildingsEditor\Panel.cs" />
+    <Compile Include="AdvancedBuildingsEditor\PropInitializer.cs" />
+    <Compile Include="AdvancedBuildingsEditor\Scripts.cs" />
+    <Compile Include="AdvancedBuildingsEditor\SpecialPoints.cs" />
+    <Compile Include="AdvancedBuildingsEditor\SpecialPointType.cs" />
+    <Compile Include="AdvancedBuildingsEditor\SubBuildingsDefinition.cs" />
+    <Compile Include="AdvancedBuildingsEditor\SubBuildingsEnablerFormat.cs" />
+    <Compile Include="AdvancedBuildingsEditor\UIUtil.cs" />
+    <Compile Include="AdvancedBuildingsEditor\Util.cs" />
+    <Compile Include="AdvancedBuildingsEditor\Detours\AssetEditorChirpPanelDetour.cs" />
+    <Compile Include="AdvancedBuildingsEditor\Detours\BuildingDecorationDetour.cs" />
+    <Compile Include="AdvancedBuildingsEditor\Detours\DecorationPropertiesPanelDetour.cs" />
+    <Compile Include="AdvancedBuildingsEditor\Detours\PropManagerDetour.cs" />
+    <Compile Include="AdvancedBuildingsEditor\Detours\TreeManagerDetour.cs" />
+    <Compile Include="AdvancedBuildingsEditor\OptionsFramework\AbstractOptionsAttribute.cs" />
+    <Compile Include="AdvancedBuildingsEditor\OptionsFramework\CheckboxAttribute.cs" />
+    <Compile Include="AdvancedBuildingsEditor\OptionsFramework\DropDownAttribute.cs" />
+    <Compile Include="AdvancedBuildingsEditor\OptionsFramework\IModOptions.cs" />
+    <Compile Include="AdvancedBuildingsEditor\OptionsFramework\IModOptionsExtension.cs" />
+    <Compile Include="AdvancedBuildingsEditor\OptionsFramework\OptionsWrapper.cs" />
+    <Compile Include="AdvancedBuildingsEditor\OptionsFramework\TextFieldAttribute.cs" />
+    <Compile Include="AdvancedBuildingsEditor\OptionsFramework\UIHelperBaseExtension.cs" />
+    <Compile Include="AdvancedBuildingsEditor\OptionsFramework\Util.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="resource\thumb.png" />
