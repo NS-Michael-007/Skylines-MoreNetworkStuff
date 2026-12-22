@@ -144,10 +144,10 @@ namespace MoreNetworkStuff
                 if (info == null) continue;
 
                 var key = new Locale.Key { m_Identifier = "NET_TITLE", m_Key = info.name };
-                if (!locale.Exists(key)) locale.AddLocalizedString(key, info.name);
+                if (!locale.Exists(key)) locale.AddLocalizedString(key, Localization.AssetName(info.name));
 
                 key = new Locale.Key { m_Identifier = "NET_DESC", m_Key = info.name };
-                if (!locale.Exists(key)) locale.AddLocalizedString(key, info.name);
+                if (!locale.Exists(key)) locale.AddLocalizedString(key, Localization.AssetName(info.name));
 
                 var thumb = Util.LoadTextureFromAssembly($"{typeof(MoreNetworkStuff).Name}.resource.thumb.png", false);
                 var tooltip = Util.LoadTextureFromAssembly($"{typeof(MoreNetworkStuff).Name}.resource.tooltip.png", false);
@@ -180,6 +180,9 @@ namespace MoreNetworkStuff
                     RefreshPanelInGame();
                     break;
             }
+
+            // 资产编辑器里的网络名按当前语言显示（补官方中文缺的条目）
+            Localization.ApplyNetworkNameOverrides();
 
             // 资产编辑器高级建筑编辑（原 Advanced Buildings Editor）
             AdvancedBuildingsEditor.AssetEditorIntegration.OnLevelLoaded(mode);

@@ -49,6 +49,7 @@ namespace AdvancedBuildingsEditor
             Redirector<AssetEditorChirpPanelDetour>.Deploy();
             Redirector<DecorationPropertiesPanelDetour>.Deploy();
             SubBuildingsEnablerFormat.InitializeBuildingsWithSubBuildings();
+            PropertiesPanelLocalizer.Ensure();
 
             UIView.GetAView().AddUIComponent(typeof(Panel));
             _initialized = true;
@@ -77,6 +78,7 @@ namespace AdvancedBuildingsEditor
 
         private static void Reset()
         {
+            PropertiesPanelLocalizer.Destroy();
             DestroyContainer();
             Redirector<BuildingDecorationDetour>.Revert();
             Redirector<AssetEditorChirpPanelDetour>.Revert();

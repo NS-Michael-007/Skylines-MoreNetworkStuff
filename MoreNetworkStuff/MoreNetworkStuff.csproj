@@ -63,6 +63,7 @@
     <Compile Include="Detours\GeneratedGroupPanelAssetAndMapEditorDetour.cs" />
     <Compile Include="Detours\RoadsGroupPanelAssetEditorDetour.cs" />
     <Compile Include="Detours\RoadsPanelAssetAndMapEditorDetour.cs" />
+    <Compile Include="Localization.cs" />
     <Compile Include="LoadingExtension.cs" />
     <Compile Include="PanelsDetours.cs" />
     <Compile Include="Detours\PublicTransportPanelGameDetour.cs" />
@@ -78,6 +79,8 @@
     <Compile Include="Redirection\Tuple.cs" />
     <Compile Include="Util.cs" />
     <Compile Include="AdvancedBuildingsEditor\AssetEditorIntegration.cs" />
+    <Compile Include="AdvancedBuildingsEditor\AddFieldStringCtorFix.cs" />
+    <Compile Include="AdvancedBuildingsEditor\PropertiesPanelLocalizer.cs" />
     <Compile Include="AdvancedBuildingsEditor\Loading.cs" />
     <Compile Include="AdvancedBuildingsEditor\Options.cs" />
     <Compile Include="AdvancedBuildingsEditor\Panel.cs" />

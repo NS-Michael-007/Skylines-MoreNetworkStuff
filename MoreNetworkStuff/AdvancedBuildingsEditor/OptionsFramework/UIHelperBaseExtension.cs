@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ColossalFramework.UI;
 using ICities;
+using MoreNetworkStuff;
 
 namespace AdvancedBuildingsEditor.OptionsFramework
 {
@@ -25,7 +26,7 @@ namespace AdvancedBuildingsEditor.OptionsFramework
             var groups = new Dictionary<string, UIHelperBase>();
             foreach (var propertyName in properties)
             {
-                var description = OptionsWrapper<T>.Options.GetPropertyDescription(propertyName);
+                var description = Localization.T(OptionsWrapper<T>.Options.GetPropertyDescription(propertyName));
                 var groupName = OptionsWrapper<T>.Options.GetPropertyGroup(propertyName);
                 if (groupName == null)
                 {
@@ -35,7 +36,7 @@ namespace AdvancedBuildingsEditor.OptionsFramework
                 {
                     if (!groups.ContainsKey(groupName))
                     {
-                        groups[groupName] = helper.AddGroup(groupName);
+                        groups[groupName] = helper.AddGroup(Localization.T(groupName));
                     }
                     groups[groupName].ProcessProperty<T>(propertyName, description);
                 }

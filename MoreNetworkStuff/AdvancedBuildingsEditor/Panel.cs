@@ -11,6 +11,7 @@
 using System.Collections.Generic;
 using AdvancedBuildingsEditor.Detours;
 using ColossalFramework.UI;
+using MoreNetworkStuff;
 using UnityEngine;
 
 namespace AdvancedBuildingsEditor
@@ -21,6 +22,11 @@ namespace AdvancedBuildingsEditor
         private PropInfo cachedPropToolProp = null;
         private int cachedPropCount = -1;
         public static Dictionary<SpecialPointType, int> specialPointTypeCount = new();
+
+        // 本地化：记录标题与各按钮，语言切换时就地换文案
+        private UILabel _titleLabel;
+        private readonly Dictionary<string, UIButton> _localizedButtons = new Dictionary<string, UIButton>();
+        private int _languageRevision = -1;
         public override void Start()
         {
             base.Start();
@@ -36,7 +42,8 @@ namespace AdvancedBuildingsEditor
             this.relativePosition = new Vector3(10f, 10f);
             UILabel uiLabel = this.AddUIComponent<UILabel>();
             uiLabel.name = "Title";
-            uiLabel.text = "Advanced Building Editor";
+            uiLabel.text = Localization.T("Advanced Building Editor");
+            _titleLabel = uiLabel;
             uiLabel.textAlignment = UIHorizontalAlignment.Center;
             uiLabel.position = new Vector3((float)((double)this.width / 2.0 - (double)uiLabel.width / 2.0), (float)((double)uiLabel.height / 2.0 - 20.0));
             UIDragHandle uiDragHandle1 = this.AddUIComponent<UIDragHandle>();
@@ -69,7 +76,8 @@ namespace AdvancedBuildingsEditor
             RectOffset rectOffset1 = new RectOffset(0, 5, 0, 0);
             uiPanel2.autoLayoutPadding = rectOffset1;
 
-            var bcButton = UIUtil.CreateButton(this, "Bulldoze Ped. Connections");
+            var bcButton = UIUtil.CreateButton(this, Localization.T("Bulldoze Ped. Connections"));
+            _localizedButtons["Bulldoze Ped. Connections"] = bcButton;
             bcButton.relativePosition = new Vector3(5, 40);
             bcButton.eventClick +=
             (comp, param) =>
@@ -77,7 +85,8 @@ namespace AdvancedBuildingsEditor
                 Scripts.BulldozePedestrianConnections();
             };
 //            var seButton = UIUtil.CreateButton(this, "Make All Segments Editable");
-            var seButton = UIUtil.CreateButton(this, "Unlock All Segments");
+            var seButton = UIUtil.CreateButton(this, Localization.T("Unlock All Segments"));
+            _localizedButtons["Unlock All Segments"] = seButton;
             seButton.relativePosition = new Vector3(5, 66);
             seButton.eventClick += (comp, param) =>
             {
@@ -87,7 +96,8 @@ namespace AdvancedBuildingsEditor
                 });
             };
 
-            var clearSpecialPointsButton = UIUtil.CreateButton(this, "Clear spawn points");
+            var clearSpecialPointsButton = UIUtil.CreateButton(this, Localization.T("Clear spawn points"));
+            _localizedButtons["Clear spawn points"] = clearSpecialPointsButton;
             clearSpecialPointsButton.relativePosition = new Vector3(5, 92);
             clearSpecialPointsButton.eventClicked += (component, param) =>
             {
@@ -97,7 +107,8 @@ namespace AdvancedBuildingsEditor
                 });
             };
 
-            var clearPropsButton = UIUtil.CreateButton(this, "Clear props");
+            var clearPropsButton = UIUtil.CreateButton(this, Localization.T("Clear props"));
+            _localizedButtons["Clear props"] = clearPropsButton;
             clearPropsButton.relativePosition = new Vector3(5, 118);
             clearPropsButton.eventClicked += (component, param) =>
             {
@@ -107,7 +118,8 @@ namespace AdvancedBuildingsEditor
                 });
             };
 
-            var reloadDecorationsButton = UIUtil.CreateButton(this, "Reload Decorations");
+            var reloadDecorationsButton = UIUtil.CreateButton(this, Localization.T("Reload Decorations"));
+            _localizedButtons["Reload Decorations"] = reloadDecorationsButton;
             reloadDecorationsButton.relativePosition = new Vector3(5, 144);
             reloadDecorationsButton.eventClicked += (component, param) =>
             {
@@ -124,14 +136,16 @@ namespace AdvancedBuildingsEditor
                 });
             };
 
-            var autoPlaceSpecialPointsButton = UIUtil.CreateButton(this, "Auto-place spawn points");
+            var autoPlaceSpecialPointsButton = UIUtil.CreateButton(this, Localization.T("Auto-place spawn points"));
+            _localizedButtons["Auto-place spawn points"] = autoPlaceSpecialPointsButton;
             autoPlaceSpecialPointsButton.relativePosition = new Vector3(5, 170);
             autoPlaceSpecialPointsButton.eventClicked += (component, param) =>
             {
                 SimulationManager.instance.AddAction(Scripts.AutoPlaceSpecialPoints);
             };
 
-            var addSubBuildingButton = UIUtil.CreateButton(this, "Reload sub-buildings");
+            var addSubBuildingButton = UIUtil.CreateButton(this, Localization.T("Reload sub-buildings"));
+            _localizedButtons["Reload sub-buildings"] = addSubBuildingButton;
             addSubBuildingButton.relativePosition = new Vector3(5, 196);
             addSubBuildingButton.eventClicked += (component, param) =>
             {
@@ -151,6 +165,11 @@ namespace AdvancedBuildingsEditor
 
         public override void Update()
         {
+            if (_languageRevision != Localization.Revision)
+            {
+                ApplyLanguage();
+            }
+
             isVisible = ToolsModifierControl.toolController.m_editPrefabInfo is BuildingInfo;
             if (!isVisible)
             {
@@ -183,6 +202,22 @@ namespace AdvancedBuildingsEditor
                 }
                 ToolsModifierControl.SetTool<DefaultTool>();
                 ToolsModifierControl.GetTool<BuildingTool>().m_prefab = null;
+            }
+        }
+
+        private void ApplyLanguage()
+        {
+            _languageRevision = Localization.Revision;
+            if (_titleLabel != null)
+            {
+                _titleLabel.text = Localization.T("Advanced Building Editor");
+            }
+            foreach (var pair in _localizedButtons)
+            {
+                if (pair.Value != null)
+                {
+                    pair.Value.text = Localization.T(pair.Key);
+                }
             }
         }
     }
