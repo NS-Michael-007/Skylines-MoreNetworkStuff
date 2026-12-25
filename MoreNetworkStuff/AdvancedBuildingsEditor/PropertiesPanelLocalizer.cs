@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Reflection;
+using System.Text;
 using System.Text.RegularExpressions;
 using ColossalFramework.UI;
 using HarmonyLib;
@@ -154,7 +155,95 @@ namespace AdvancedBuildingsEditor
                 { "Required Conditions", "必需条件" },
                 { "Required Conditions 2", "必需条件 2" },
                 { "Forbidden Conditions", "禁止条件" },
-                { "Forbidden Conditions 2", "禁止条件 2" }
+                { "Forbidden Conditions 2", "禁止条件 2" },
+
+                // 公园资产（ParkBuildingAI / ParkAI）额外字段：建筑面板没有，公园面板才出现
+                { "Entertainment Accumulation", "娱乐值累积" },
+                { "Entertainment Radius", "娱乐半径" },
+                { "Park Type", "公园类型" },
+                { "Attractiveness Accumulation", "吸引力累积" },
+                { "Ticket Price", "门票价格" },
+                { "Income", "收入" },
+                { "Expenses", "支出" }
+            };
+
+        /// <summary>
+        /// 多词短语表：整串没命中时按最长短语匹配，短语后面可以再跟数值。
+        /// 公园资产的字段标签是游戏按 locale 键拼出来的英文（如 Visit Place Count 0），
+        /// 中文包没有这些键，所以这里兜住它们。
+        /// </summary>
+        private static readonly Dictionary<string, string> Phrases =
+            new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase)
+            {
+                { "Visit Place Count", "游客容量" },
+                { "Visitors Until Next Level", "距下一等级的游客数" },
+                { "Entertainment Until Next Level", "距下一等级的娱乐值" },
+                { "Entertainment Accumulation", "娱乐值累积" },
+                { "Entertainment Radius", "娱乐半径" },
+                { "Attractiveness Accumulation", "吸引力累积" },
+                { "Park Type", "公园类型" },
+                { "Ticket Price", "门票价格" },
+                { "Park Maintenance", "公园维护" },
+                { "Electricity Consumption", "耗电量" },
+                { "Water Consumption", "耗水量" },
+                { "Sewage Accumulation", "污水累积" },
+                { "Garbage Accumulation", "垃圾累积" },
+                { "Noise Accumulation", "噪音累积" },
+                { "Noise Radius", "噪音半径" },
+                { "Construction Cost", "建造成本" },
+                { "Maintenance Cost", "维护费用" },
+                { "Fire Hazard", "火灾危险" },
+                { "Fire Tolerance", "耐火等级" },
+                { "Color Variation", "颜色变体" },
+                { "Ground Offset", "地面偏移" },
+                { "First Height", "首层高度" },
+                { "Other Height", "其他层高度" },
+                { "Floor Count", "楼层数" },
+                { "Sub Meshes", "子网格" },
+                { "Sub Mesh", "子网格" },
+                { "Sub Buildings", "子建筑" },
+                { "Sub Building", "子建筑" },
+                { "Job Titles", "职位名称" },
+                { "Job Title", "职位名称" },
+                { "Use Template Milestone", "使用模板里程碑" }
+            };
+
+        /// <summary>
+        /// 单词表：短语也没命中时逐词翻译，只有每一个词都能译出才替换整串，避免把资产名之类随便拆着翻。
+        /// 仅用于 1–4 个词的短标签。
+        /// </summary>
+        private static readonly Dictionary<string, string> Words =
+            new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase)
+            {
+                { "park", "公园" }, { "type", "类型" }, { "visit", "到访" },
+                { "visitor", "游客" }, { "visitors", "游客" },
+                { "entertainment", "娱乐" }, { "attractiveness", "吸引力" },
+                { "accumulation", "累积" }, { "radius", "半径" },
+                { "ticket", "门票" }, { "price", "价格" },
+                { "income", "收入" }, { "expense", "支出" }, { "expenses", "支出" },
+                { "maintenance", "维护" }, { "cost", "费用" }, { "construction", "建造" },
+                { "electricity", "电力" }, { "water", "水" }, { "sewage", "污水" },
+                { "garbage", "垃圾" }, { "noise", "噪音" }, { "pollution", "污染" },
+                { "fire", "火灾" }, { "hazard", "危险" }, { "tolerance", "耐受" },
+                { "level", "等级" }, { "area", "区域" }, { "capacity", "容量" },
+                { "count", "数量" }, { "value", "值" }, { "name", "名称" },
+                { "position", "位置" }, { "angle", "角度" }, { "direction", "方向" },
+                { "effect", "效果" }, { "preview", "预览" }, { "animation", "动画" },
+                { "gender", "性别" }, { "age", "年龄" }, { "phase", "阶段" },
+                { "worker", "工人" }, { "workers", "工人" }, { "tourist", "游客" },
+                { "tourists", "游客" }, { "mesh", "网格" }, { "meshes", "网格" },
+                { "building", "建筑" }, { "buildings", "建筑" }, { "prop", "道具" },
+                { "props", "道具" }, { "tree", "树木" }, { "trees", "树木" },
+                { "vehicle", "车辆" }, { "trailer", "拖挂" }, { "material", "材质" },
+                { "color", "颜色" }, { "variation", "变体" }, { "offset", "偏移" },
+                { "height", "高度" }, { "width", "宽度" }, { "length", "长度" },
+                { "floor", "楼层" }, { "milestone", "里程碑" }, { "template", "模板" },
+                { "unlocked", "解锁" }, { "always", "始终" }, { "hide", "隐藏" },
+                { "job", "职位" }, { "title", "职称" }, { "educated", "受教育" },
+                { "female", "女性" }, { "male", "男性" }, { "probability", "概率" },
+                { "parked", "停放" }, { "required", "必需" }, { "forbidden", "禁止" },
+                { "conditions", "条件" }, { "toggle", "切换" }, { "delete", "删除" },
+                { "new", "新建" }, { "use", "使用" }
             };
 
         public static void Ensure()
@@ -455,7 +544,75 @@ namespace AdvancedBuildingsEditor
                     return zh + rest;
                 }
             }
+
+            // 公园这类资产的字段标签是多个英文单词（如 Visit Place Count 0），
+            // 先按短语凑，再按单词凑，都不成就原样留着等日志收集。
+            zh = TranslateByPhrase(raw);
+            if (zh != null)
+            {
+                return zh;
+            }
+            zh = TranslateByWords(raw);
+            if (zh != null)
+            {
+                return zh;
+            }
             return null;
+        }
+
+        /// <summary>按最长短语匹配：短语之后只允许跟数值。</summary>
+        private static string TranslateByPhrase(string raw)
+        {
+            var parts = raw.Split(' ');
+            for (int n = parts.Length; n >= 2; n--)
+            {
+                var head = string.Join(" ", parts, 0, n);
+                string zhHead;
+                if (!Phrases.TryGetValue(head, out zhHead))
+                {
+                    continue;
+                }
+                var tail = n < parts.Length ? " " + string.Join(" ", parts, n, parts.Length - n) : string.Empty;
+                if (tail.Length == 0 || IsValueTail(tail))
+                {
+                    return zhHead + tail;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>逐词翻译：只处理 1–4 个词的短标签，且每个词都必须命中，否则放弃。</summary>
+        private static string TranslateByWords(string raw)
+        {
+            var parts = raw.Split(' ');
+            if (parts.Length == 0 || parts.Length > 4)
+            {
+                return null;
+            }
+            var sb = new StringBuilder(raw.Length);
+            var translated = 0;
+            for (int i = 0; i < parts.Length; i++)
+            {
+                var word = parts[i];
+                if (word.Length == 0)
+                {
+                    continue;
+                }
+                string zh;
+                if (Words.TryGetValue(word, out zh))
+                {
+                    sb.Append(zh);
+                    translated++;
+                    continue;
+                }
+                if (!IsValueTail(word))
+                {
+                    // 有一个词不会翻就整串放弃，避免拼出半英半中的东西
+                    return null;
+                }
+                sb.Append(word);
+            }
+            return translated > 0 ? sb.ToString() : null;
         }
 
         /// <summary>剩余部分是否只是数值/单位（不含字母），避免把带文字的句子误换。</summary>
