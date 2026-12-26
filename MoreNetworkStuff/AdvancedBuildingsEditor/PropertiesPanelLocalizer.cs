@@ -53,6 +53,8 @@ namespace AdvancedBuildingsEditor
         private readonly List<UILabel> _labels = new List<UILabel>(256);
         private readonly HashSet<string> _logged = new HashSet<string>();
         private readonly Dictionary<int, int> _rewriteCounts = new Dictionary<int, int>();
+        /// <summary>标签被翻译前的英文原文：语言切回英文时按它写回去。</summary>
+        private readonly Dictionary<int, string> _originals = new Dictionary<int, string>();
         private static readonly HashSet<string> _groupLogged = new HashSet<string>();
 
         private static readonly Regex ColorVariationRegex =
@@ -164,7 +166,11 @@ namespace AdvancedBuildingsEditor
                 { "Attractiveness Accumulation", "吸引力累积" },
                 { "Ticket Price", "门票价格" },
                 { "Income", "收入" },
-                { "Expenses", "支出" }
+                { "Expenses", "支出" },
+                { "Low Wealth Tourists", "低收入游客" },
+                { "Medium Wealth Tourists", "中收入游客" },
+                { "High Wealth Tourists", "高收入游客" },
+                { "Seagulls", "海鸥" }
             };
 
         /// <summary>
@@ -243,7 +249,9 @@ namespace AdvancedBuildingsEditor
                 { "female", "女性" }, { "male", "男性" }, { "probability", "概率" },
                 { "parked", "停放" }, { "required", "必需" }, { "forbidden", "禁止" },
                 { "conditions", "条件" }, { "toggle", "切换" }, { "delete", "删除" },
-                { "new", "新建" }, { "use", "使用" }
+                { "new", "新建" }, { "use", "使用" },
+                { "low", "低" }, { "medium", "中" }, { "high", "高" }, { "very", "很低" },
+                { "wealth", "收入" }, { "seagulls", "海鸥" }
             };
 
         public static void Ensure()
@@ -332,9 +340,60 @@ namespace AdvancedBuildingsEditor
             _timer = 0f;
             if (MoreNetworkStuff.Localization.Current != MoreNetworkStuff.ModLanguage.Chinese)
             {
+                // 切回英文时把已经写成中文的标签改回原文，否则面板会停在中文
+                Restore();
                 return;
             }
             Refresh();
+        }
+
+        /// <summary>把被翻译过的标签写回英文原文（同一会话内切换语言时用）。</summary>
+        private void Restore()
+        {
+            if (_originals.Count == 0)
+            {
+                return;
+            }
+            try
+            {
+                if (_panel == null)
+                {
+                    _panel = Object.FindObjectOfType<DecorationPropertiesPanel>();
+                }
+                if (_panel == null)
+                {
+                    return;
+                }
+                var component = _panel.component;
+                if (component == null || !component.isVisible)
+                {
+                    return;
+                }
+                _labels.Clear();
+                _panel.GetComponentsInChildren<UILabel>(true, _labels);
+                for (int i = 0; i < _labels.Count; i++)
+                {
+                    var label = _labels[i];
+                    if (label == null)
+                    {
+                        continue;
+                    }
+                    string original;
+                    if (!_originals.TryGetValue(label.GetInstanceID(), out original))
+                    {
+                        continue;
+                    }
+                    if (!string.Equals(label.text, original, System.StringComparison.Ordinal) && HasChinese(label.text))
+                    {
+                        label.text = original;
+                    }
+                }
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[MoreNetworkStuff] 属性面板语言还原异常: " + e.Message);
+                _panel = null;
+            }
         }
 
         private void Refresh()
@@ -420,6 +479,11 @@ namespace AdvancedBuildingsEditor
                 return;
             }
             _rewriteCounts[id] = count + 1;
+            if (!_originals.ContainsKey(id))
+            {
+                // 记下英文原文，语言切回英文时靠它还原
+                _originals[id] = text;
+            }
             label.text = chinese;
         }
 
@@ -638,6 +702,20 @@ namespace AdvancedBuildingsEditor
             {
                 var c = text[i];
                 if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>是否含有中日韩统一表意文字（用来判断标签是不是已经被译成中文）。</summary>
+        private static bool HasChinese(string text)
+        {
+            for (int i = 0; i < text.Length; i++)
+            {
+                var c = text[i];
+                if (c >= '\u4e00' && c <= '\u9fff')
                 {
                     return true;
                 }

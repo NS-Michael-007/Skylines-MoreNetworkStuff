@@ -45,7 +45,11 @@ namespace AdvancedBuildingsEditor
             uiLabel.text = Localization.T("Advanced Building Editor");
             _titleLabel = uiLabel;
             uiLabel.textAlignment = UIHorizontalAlignment.Center;
-            uiLabel.position = new Vector3((float)((double)this.width / 2.0 - (double)uiLabel.width / 2.0), (float)((double)uiLabel.height / 2.0 - 20.0));
+            // 标题横跨整个面板宽度再居中：中文比英文短，按旧宽度算偏移会把标题推到一侧
+            uiLabel.autoSize = false;
+            uiLabel.width = this.width;
+            uiLabel.height = 30f;
+            uiLabel.relativePosition = new Vector3(0f, 10f);
             UIDragHandle uiDragHandle1 = this.AddUIComponent<UIDragHandle>();
             uiDragHandle1.name = "TitleBar";
             uiDragHandle1.width = this.width;
